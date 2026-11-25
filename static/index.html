@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AI湯守 — DEMO / SIMULATED DATA</title>
+<link rel="stylesheet" href="/style.css">
+</head>
+<body>
+<div id="banner" role="status">DEMO / SIMULATED DATA <span>— 模擬データです。実在の施設・実測値ではありません</span></div>
+
+<header>
+  <div>
+    <h1>AI湯守 <small>AI Yumori — Onsen water monitoring (concept demo)</small></h1>
+    <div id="company"></div>
+    <div id="mission"></div>
+    <div id="facility"></div>
+  </div>
+  <div id="live"><span class="dot"></span><span id="livetext">接続中…</span></div>
+</header>
+
+<main>
+  <section id="cards"></section>
+
+  <section id="charts"></section>
+
+  <section id="controls">
+    <h2>デモ操作 <small>Demo controls — inject a simulated anomaly</small></h2>
+    <div id="buttons"></div>
+  </section>
+
+  <section id="alerts">
+    <h2>異常アラート / Alerts <small>日本語 と 平易な英語</small></h2>
+    <div id="alertlist"><p class="empty">現在、アラートはありません。/ No alerts yet.</p></div>
+  </section>
+
+  <section id="vision">
+    <h2 id="vtitle"></h2>
+    <div class="cols"><div><h4>日本語</h4><p id="vja"></p></div><div><h4>ENGLISH</h4><p id="ven"></p></div></div>
+  </section>
+</main>
+
+<footer>
+  すべての数値は模擬データです。正常範囲はデモ用の仮設定で、公的な基準ではありません。
+  説明文は Claude API が生成します(生成できない場合は定型文)。<br>
+  All values are simulated. Normal ranges are illustrative demo settings, not official standards.
+</footer>
+<script src="/app.js"></script>
+</body>
+</html>

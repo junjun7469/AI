@@ -1,0 +1,7 @@
+# 秘密情報(絶対にGitHubへ上げない)
+.env
+.env.*
+# Python / OS
+__pycache__/
+*.pyc
+.DS_Store

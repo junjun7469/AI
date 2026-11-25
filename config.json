@@ -1,0 +1,83 @@
+{
+  "facility_name_ja": "サンプル温泉旅館(架空)",
+  "facility_name_en": "Sample Onsen Inn (fictional)",
+  "model": "claude-sonnet-5-5",
+  "port": 8765,
+  "interval_sec": 2,
+  "history_points": 300,
+  "alert_ai_cooldown_sec": 30,
+  "metrics": {
+    "temp": {
+      "label_ja": "源泉温度",
+      "label_en": "Water temperature",
+      "unit": "℃",
+      "decimals": 1,
+      "normal_min": 40.0,
+      "normal_max": 44.5,
+      "baseline": 42.5,
+      "noise": 0.12,
+      "chart_min": 34,
+      "chart_max": 50
+    },
+    "ph": {
+      "label_ja": "pH",
+      "label_en": "pH",
+      "unit": "",
+      "decimals": 2,
+      "normal_min": 6.5,
+      "normal_max": 7.5,
+      "baseline": 7.0,
+      "noise": 0.03,
+      "chart_min": 5.5,
+      "chart_max": 9.5
+    },
+    "flow": {
+      "label_ja": "湯量",
+      "label_en": "Water flow",
+      "unit": "L/分",
+      "decimals": 0,
+      "normal_min": 100,
+      "normal_max": 140,
+      "baseline": 120,
+      "noise": 1.5,
+      "chart_min": 40,
+      "chart_max": 160
+    }
+  },
+  "scenarios": {
+    "temp_drop": {
+      "metric": "temp",
+      "target": 37.0,
+      "label_ja": "温度低下",
+      "label_en": "Temperature drop"
+    },
+    "temp_rise": {
+      "metric": "temp",
+      "target": 47.5,
+      "label_ja": "温度上昇",
+      "label_en": "Temperature rise"
+    },
+    "ph_shift": {
+      "metric": "ph",
+      "target": 8.5,
+      "label_ja": "pH変動(上昇)",
+      "label_en": "pH shift (up)"
+    },
+    "flow_drop": {
+      "metric": "flow",
+      "target": 55,
+      "label_ja": "湯量減少",
+      "label_en": "Flow decrease"
+    }
+  },
+  "company": {
+    "name_ja": "株式会社TOJISM",
+    "name_en": "TOJISM Inc.",
+    "mission_ja": "湯治の文化を、データで未来へ。泉質データで日本一を目指します(目標)。",
+    "mission_en": "Carrying the Japanese tradition of onsen healing (TOJI) into the future with data. Our goal is to become Japan's leading holder of hot-spring water-quality data (a goal, not a current claim).",
+    "vision_title_ja": "構想:泉質データを積み重ねる",
+    "vision_title_en": "Concept: building a record of hot-spring water quality",
+    "vision_ja": "旅館の現場で、泉質(温度・pH・湯量など)の記録を継続的に積み重ねる。蓄積したデータは、異常の早期発見や、温泉という地域資源の状態を共有する土台になりうる。※これは構想であり、現時点のデータ保有量や実績を示すものではありません。",
+    "vision_en": "Keep recording water-quality readings (temperature, pH, flow) at inns over time. Accumulated data could become a base for spotting problems early and for sharing the condition of hot springs as a regional resource. This is a concept, not a statement of current data holdings or results."
+  }
+}
