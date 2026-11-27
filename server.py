@@ -186,11 +186,19 @@ def tick():
                     STATE["last_ai_call"][k] = time.time()
                 STATE["alerts"].insert(0, {
                     "id": aid, "metric": k, "direction": direction, "time": now_str(),
-                    "value": round(cur, 3), "status": "generating", "resolved": False,
+                    "value": round(cur, 3), "peak": round(cur, 3),  # value=検知時, peak=復帰までの最小/最大
+                    "status": "generating", "resolved": False,
                     "ja": None, "en": None, "source": None, "error": None})
                 del STATE["alerts"][20:]
                 threading.Thread(target=generate_for_alert,
                                  args=(aid, k, direction, cur, use_ai), daemon=True).start()
+            elif out and aid is not None:
+                # 異常継続中: 最も悪化した値(低下なら最小、上昇なら最大)を更新
+                for a in STATE["alerts"]:
+                    if a["id"] == aid:
+                        pick = min if a["direction"] == "low" else max
+                        a["peak"] = round(pick(a["peak"], cur), 3)
+                        break
             elif not out and aid is not None and STATE["out_count"][k] == 0:
                 # 正常範囲に復帰
                 for a in STATE["alerts"]:
