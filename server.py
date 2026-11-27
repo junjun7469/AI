@@ -186,7 +186,7 @@ def tick():
                     STATE["last_ai_call"][k] = time.time()
                 STATE["alerts"].insert(0, {
                     "id": aid, "metric": k, "direction": direction, "time": now_str(),
-                    "value": round(cur, 3), "peak": round(cur, 3),  # value=検知時, peak=復帰までの最小/最大
+                    "value": round(cur, 3), "peak": round(cur, 3), "peak_time": now_str(),  # value=検知時, peak=復帰までの最小/最大
                     "status": "generating", "resolved": False,
                     "ja": None, "en": None, "source": None, "error": None})
                 del STATE["alerts"][20:]
@@ -196,8 +196,10 @@ def tick():
                 # 異常継続中: 最も悪化した値(低下なら最小、上昇なら最大)を更新
                 for a in STATE["alerts"]:
                     if a["id"] == aid:
-                        pick = min if a["direction"] == "low" else max
-                        a["peak"] = round(pick(a["peak"], cur), 3)
+                        worse = cur < a["peak"] if a["direction"] == "low" else cur > a["peak"]
+                        if worse:
+                            a["peak"] = round(cur, 3)
+                            a["peak_time"] = now_str()
                         break
             elif not out and aid is not None and STATE["out_count"][k] == 0:
                 # 正常範囲に復帰
