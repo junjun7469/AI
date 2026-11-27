@@ -103,8 +103,9 @@ function renderAlerts(s) {
     const low = a.direction === "low";
     const peakLabel = low ? "最小 / min" : "最大 / max";
     h.append(el("span", "",
-      `検知 / detected ${a.time} · ${fmt(a.value, m)} ${m.unit} → ${peakLabel} ${fmt(a.peak ?? a.value, m)} ${m.unit} (${a.peak_time || a.time})` +
-      ` (${low ? "低 / below range" : "高 / above range"})`));
+      `検知 / detected ${a.time} · ${fmt(a.value, m)} ${m.unit} → ` +
+      `${peakLabel} ${a.peak_time || a.time} · ${fmt(a.peak ?? a.value, m)} ${m.unit}`));
+    h.append(el("span", "dir", low ? "▼ 低 / below range" : "▲ 高 / above range"));
     h.append(el("span", "chip", a.resolved ? `復帰 / Recovered ${a.resolved_time || ""}` : "異常 / ABNORMAL"));
     d.append(h);
     const cols = el("div", "cols");

@@ -61,3 +61,5 @@ footer{max-width:1200px;margin:0 auto;padding:6px 28px 28px;font-size:12px;color
 #company{font-weight:700;font-size:15px;color:var(--ok);margin-top:2px}
 #mission{font-size:13px;margin:2px 0 2px;max-width:720px}
 #vision{background:var(--card);border:1px dashed var(--line);border-radius:12px;padding:14px 16px}
+.alert .dir{font-weight:800;font-size:14px;color:var(--bad)}
+.alert.resolved .dir{color:var(--mute)}
