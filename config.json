@@ -57,17 +57,29 @@
       "label_ja": "温度上昇",
       "label_en": "Temperature rise"
     },
+    "ph_drop": {
+      "metric": "ph",
+      "target": 5.8,
+      "label_ja": "pH低下",
+      "label_en": "pH drop"
+    },
     "ph_shift": {
       "metric": "ph",
       "target": 8.5,
-      "label_ja": "pH変動(上昇)",
-      "label_en": "pH shift (up)"
+      "label_ja": "pH上昇",
+      "label_en": "pH rise"
     },
     "flow_drop": {
       "metric": "flow",
       "target": 55,
       "label_ja": "湯量減少",
       "label_en": "Flow decrease"
+    },
+    "flow_rise": {
+      "metric": "flow",
+      "target": 155,
+      "label_ja": "湯量増加",
+      "label_en": "Flow increase"
     }
   },
   "company": {

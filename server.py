@@ -48,7 +48,10 @@ STATE = {
     "active_alert": {},     # metric -> alert id
     "last_ai_call": {},     # metric -> epoch
     "next_id": 1,
+    "ai_state": "unknown",  # unknown / ok / failed(直近の API 呼び出し結果)
 }
+
+AI_TIMEOUT_SEC = 10  # これを超えたら待たずに定型文へ切り替える(会場Wi-Fiが不安定な場合の対策)
 
 
 def now_str():
@@ -114,7 +117,7 @@ def call_claude(metric, direction, value):
         "https://api.anthropic.com/v1/messages", data=body, method="POST",
         headers={"content-type": "application/json", "x-api-key": key,
                  "anthropic-version": "2023-06-01"})
-    with urllib.request.urlopen(req, timeout=25) as r:
+    with urllib.request.urlopen(req, timeout=AI_TIMEOUT_SEC) as r:
         data = json.loads(r.read().decode("utf-8"))
     text = "".join(b.get("text", "") for b in data.get("content", []) if b.get("type") == "text")
     s, e = text.find("{"), text.rfind("}")
@@ -128,13 +131,27 @@ def call_claude(metric, direction, value):
 def generate_for_alert(alert_id, metric, direction, value, use_ai):
     source, err = "fallback", None
     ja = en = None
-    if use_ai:
-        try:
-            ja, en = call_claude(metric, direction, value)
+    if use_ai and os.environ.get("ANTHROPIC_API_KEY"):
+        # 通信が遅いと urlopen の timeout を何度も待つことがあるため、全体の待ち時間も制限する
+        result = {}
+
+        def worker():
+            try:
+                result["text"] = call_claude(metric, direction, value)
+            except Exception as ex:  # noqa: BLE001 - デモを止めないため全て捕捉
+                result["error"] = f"{type(ex).__name__}: {ex}"
+
+        t = threading.Thread(target=worker, daemon=True)
+        t.start()
+        t.join(AI_TIMEOUT_SEC + 2)
+        if "text" in result:
+            ja, en = result["text"]
             source = "ai"
-        except Exception as ex:  # noqa: BLE001 - デモを止めないため全て捕捉
-            err = f"{type(ex).__name__}"
+        else:
+            err = result.get("error", "timeout")
             print(f"[warn] Claude API 失敗 → 定型文に切替 ({err})", flush=True)
+        with LOCK:
+            STATE["ai_state"] = "ok" if source == "ai" else "failed"
     if ja is None:
         ja, en = fallback_text(metric, direction, value, METRICS[metric]["unit"])
     with LOCK:
@@ -169,11 +186,21 @@ def tick():
                     STATE["last_ai_call"][k] = time.time()
                 STATE["alerts"].insert(0, {
                     "id": aid, "metric": k, "direction": direction, "time": now_str(),
-                    "value": round(cur, 3), "status": "generating", "resolved": False,
+                    "value": round(cur, 3), "peak": round(cur, 3), "peak_time": now_str(),  # value=検知時, peak=復帰までの最小/最大
+                    "status": "generating", "resolved": False,
                     "ja": None, "en": None, "source": None, "error": None})
                 del STATE["alerts"][20:]
                 threading.Thread(target=generate_for_alert,
                                  args=(aid, k, direction, cur, use_ai), daemon=True).start()
+            elif out and aid is not None:
+                # 異常継続中: 最も悪化した値(低下なら最小、上昇なら最大)を更新
+                for a in STATE["alerts"]:
+                    if a["id"] == aid:
+                        worse = cur < a["peak"] if a["direction"] == "low" else cur > a["peak"]
+                        if worse:
+                            a["peak"] = round(cur, 3)
+                            a["peak_time"] = now_str()
+                        break
             elif not out and aid is not None and STATE["out_count"][k] == 0:
                 # 正常範囲に復帰
                 for a in STATE["alerts"]:
@@ -202,6 +229,7 @@ def snapshot():
             "facility_ja": CFG["facility_name_ja"], "facility_en": CFG["facility_name_en"],
             "company": CFG.get("company", {}), "model": CFG["model"], "interval_sec": CFG["interval_sec"],
             "ai_available": bool(os.environ.get("ANTHROPIC_API_KEY")),
+            "ai_state": STATE["ai_state"] if os.environ.get("ANTHROPIC_API_KEY") else "no_key",
             "metrics": METRICS, "scenarios": SCENARIOS,
             "active_scenarios": list(STATE["active_scenarios"]),
             "status": status, "points": list(STATE["points"]),
